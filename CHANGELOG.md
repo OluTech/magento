@@ -1,5 +1,13 @@
 # Changelog
 
+## [[1.8.1]](https://commercemarketplace.adobe.com/fortispay-magento-2-payment-gateway.html#product.info.details.release_notes)
+
+### Fixed
+
+- Saved card checkout now includes a custom freight charge in the amount sent to Fortis. The subtotal is taken from the order total due, excluding tax, so a freight fee outside standard shipping no longer interferes with a saved card payment.
+- Checkout totals now include freight and shipping from any carrier, using the grand total excluding tax when that figure is higher than the product subtotal plus standard shipping.
+- Completing an authorisation later (capture of an auth-only payment) now builds the subtotal from the order grand total excluding tax, so a custom freight charge is included there as well.
+
 ## [[1.8.0]](https://commercemarketplace.adobe.com/fortispay-magento-2-payment-gateway.html#product.info.details.release_notes)
 
 ### Added
