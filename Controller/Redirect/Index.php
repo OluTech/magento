@@ -232,7 +232,7 @@ class Index implements HttpPostActionInterface, HttpGetActionInterface
             $guid           = strtoupper(Uuid::uuid4());
             $guid           = str_replace('-', '', $guid);
             $subtotalAmount = (int)bcmul(
-                (string)($order->getSubtotal() + $order->getShippingAmount() + $order->getDiscountAmount()),
+                (string)round((float)$order->getTotalDue() - (float)$order->getTaxAmount(), 2),
                 '100',
                 0
             );

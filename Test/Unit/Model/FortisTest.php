@@ -115,6 +115,8 @@ class FortisTest extends TestCase
                 'getSubtotal',
                 'getShippingAmount',
                 'getDiscountAmount',
+                'getGrandTotal',
+                'getTaxAmount',
                 'getOrderCurrencyCode',
                 'getBillingAddress',
             ])
@@ -124,6 +126,14 @@ class FortisTest extends TestCase
         $order->method('getSubtotal')->willReturn($totals['subtotal'] ?? 90.00);
         $order->method('getShippingAmount')->willReturn($totals['shipping'] ?? 10.00);
         $order->method('getDiscountAmount')->willReturn($totals['discount'] ?? -5.00);
+        // Grand total is items, shipping, discount and tax, plus any other charge such as custom freight
+        $order->method('getTaxAmount')->willReturn($totals['tax'] ?? 3.00);
+        $order->method('getGrandTotal')->willReturn(
+            $totals['grand_total'] ?? (
+                ($totals['subtotal'] ?? 90.00) + ($totals['shipping'] ?? 10.00) + ($totals['discount'] ?? -5.00)
+                + ($totals['tax'] ?? 3.00)
+            )
+        );
         $order->method('getOrderCurrencyCode')->willReturn('USD');
 
         return $order;
@@ -301,7 +311,7 @@ class FortisTest extends TestCase
             'order_number'       => 1773,
             'transactionId'      => '31f194dd71b775b09ed6b4b2',
             'tax'                => 300,  // $3.00 in cents
-            'subtotal_amount'    => 9500, // $90.00 + $10.00 shipping - $5.00 discount, in cents
+            'subtotal_amount'    => 9500, // $98.00 grand total - $3.00 tax, in cents
         ];
 
         $this->fortisMethodServiceMock = $this->createMock(FortisMethodService::class);
@@ -313,6 +323,21 @@ class FortisTest extends TestCase
 
         $this->assertSame($this->fortis, $this->fortis->capture($payment, 98.00));
         $this->assertSame($expectedIntent, $capturedIntent);
+    }
+
+    /**
+     * Test capture includes a custom freight charge that is not standard shipping in the subtotal
+     */
+    public function testCaptureSubtotalIncludesCustomFreight(): void
+    {
+        $this->expectAuthComplete($capturedIntent);
+        // $98.00 + $20.00 freight = $118.00 grand total, so $115.00 excluding $3.00 tax
+        $order   = $this->createOrder(Order::STATE_PROCESSING, ['grand_total' => 118.00]);
+        $payment = $this->createPayment($order, $this->authOnlyDetails());
+
+        $this->fortis->capture($payment, 98.00);
+
+        $this->assertSame(11500, $capturedIntent['subtotal_amount']); // $115.00 in cents
     }
 
     /**

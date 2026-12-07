@@ -258,6 +258,9 @@ class CheckoutProcessor
 
             $grandTotal = $quote->getGrandTotal();
 
+            // Derive subtotal from the grand total so shipping from any carrier is always included
+            $subtotal = max((float)$subtotal, round((float)$grandTotal - (float)$taxAmount, 2));
+
             return [
                 'subtotal'    => $subtotal ?: 0,
                 'tax_amount'  => $taxAmount ?: 0,

@@ -632,8 +632,9 @@ class Fortis implements MethodInterface
         $user_id      = $this->encryptor->decrypt($this->scopeConfig->getValue('payment/fortis/user_id'));
         $user_api_key = $this->encryptor->decrypt($this->scopeConfig->getValue('payment/fortis/user_api_key'));
 
+        // Grand total less tax, so freight from any carrier is included (same basis as the place-order intent)
         $subtotalAmount = (int)bcmul(
-            (string)($order->getSubtotal() + $order->getShippingAmount() + $order->getDiscountAmount()),
+            (string)round((float)$order->getGrandTotal() - (float)$order->getTaxAmount(), 2),
             '100',
             0
         );
